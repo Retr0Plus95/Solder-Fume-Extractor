@@ -5,7 +5,8 @@ pre-filter and an activated-carbon pad. A bare ATmega328P (programmed in an Ardu
 then moved to the board) reads a 10 k pot, makes 25 kHz PWM through a 2N2222A, reads both
 fans' tachometers, and shows speed, RPM, faults and filter hours on a 1602 I2C LCD.
 
-**Status:** drawing set **Rev E**, firmware **v1.3** (pot on A2). The owner's prototype
+**Status:** drawing set **Rev E**, firmware **v1.4** in the repo (pot on A2; v1.4 arms the watchdog
+from the first line of setup). The prototype runs **v1.3** until the owner re-flashes it. The owner's prototype
 (named **"Sir Sucks-a-Lot"** on 2026-11-15, first called "The Mega Extractor 5000") is **finished and working** as of
 2026-11-14: their own placement on a 7×9 cm board, not sheet 4's. See "Owner's build" below
 and `docs/Build_Log.md`.
@@ -50,6 +51,7 @@ was pushed. Ask first before anything destructive: force-pushing or rewriting hi
 | ADC is ratiometric (pot fed from +5 V, reference = AVCC) | Rail sag doesn't shift fan speed. *Ground offset* does, which is why the fan current returns along the top 0 V row. |
 | Soft ramp of 3 % per 25 ms | Spreads out the fans' acceleration current. It can't shape the first ~70 ms after switch-on: until the code runs, the PWM line floats high and the fans see full demand. That's the fail-safe. |
 | Every LCD string is exactly 16 characters | A 17-character string was once silently cut short. `test_logic.cpp` enforces this. |
+| Watchdog armed at the **first line of setup** (4 s, fed between slow steps), 2 s in the loop | A freeze during start-up must reboot too. In v1.3 it was only armed at the end of setup, and on 2026-11-25 the prototype froze on the start screen with nothing to restart it and the fans at the ramp's last speed. Keep every setup step between two `wdt_reset()` calls under 4 s, even with a dead I2C bus (25 ms per transfer). |
 | `Wire.setWireTimeout(25000, true)`, and the PWM set up **after** the LCD starts | Wire waits forever by default. A stuck I2C bus must never leave the fans stopped: with the timeout it can't hang, and if the display init ever did hang, the PWM pin is still floating, so the fans run at 100 %. |
 | Pot dead band: on at 7 %, off at 4 % | A knob resting on the edge would otherwise flick the fans on and off, each time with a full-power start burst. |
 | Pot on **A2 (pin 25)**, not A0 | The prototype chip's A0 input was damaged by early power faults. A2 works on any chip, so the whole design moved there (Rev E) and the firmware matches the prototype. |

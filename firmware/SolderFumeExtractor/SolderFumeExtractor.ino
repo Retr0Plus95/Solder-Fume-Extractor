@@ -1,6 +1,6 @@
 /* =====================================================================
    SOLDER FUME EXTRACTOR  -  dual 4-pin PWM fan controller
-   Firmware v1.3
+   Firmware v1.4
    Target : bare ATmega328P-PU @ 16 MHz, 5 V, Arduino UNO bootloader
    Board  : Tools > Board > "Arduino Uno"
    Library: "LiquidCrystal I2C" by Frank de Brabander (Library Manager)
@@ -45,6 +45,15 @@
        runs, the PWM line floats high and the fans see full demand. That
        is the fail-safe working, and it is too short to trouble a
        slow-blow fuse.
+
+   v1.4 changes
+     - The watchdog is armed from the first line of setup (4 s), not only
+       once the start screen has gone. A freeze during start-up used to
+       leave the chip stuck on the start screen with the fans at whatever
+       speed the start-up ramp had reached, possibly stopped. Now it
+       reboots, and while it reboots the PWM pin floats and the fans run
+       at 100 %. Setup feeds the watchdog between its slow steps; the loop
+       keeps the 2 s limit.
 
    v1.3 changes
      - The LCD can no longer stop the fans. The I2C (Wire) library waits
@@ -276,7 +285,8 @@ void evalFan(uint16_t rpm, bool driven,
 /* ---------------------------- setup ------------------------------- */
 void setup() {
   MCUSR = 0;                                    // clear any reset flags
-  wdt_disable();                                // and park the watchdog
+  wdt_enable(WDTO_4S);                          // armed from the start: a freeze
+                                                // anywhere reboots into 100 %
 
   pinMode(PIN_LED_A, OUTPUT);
   pinMode(PIN_LED_B, OUTPUT);
@@ -290,11 +300,14 @@ void setup() {
   // I2C bus hangs here, Q1 stays off and the fans run at 100 % (fail-safe).
   Wire.begin();
   Wire.setWireTimeout(25000, true);   // give up after 25 ms, reset the bus: never hang
-  lcd.init();
+  lcd.init();                                   // ~1.1 s (the library waits 1 s)
+  wdt_reset();
   lcd.backlight();
   lcd.clear();
   lcd.setCursor(0, 0); lcd.print(F(" FUME EXTRACTOR "));
-  lcd.setCursor(0, 1); lcd.print(F("  SFE-2026 v1.3 "));
+  wdt_reset();                                  // a slow bus can take ~2 s a line
+  lcd.setCursor(0, 1); lcd.print(F("  SFE-2026 v1.4 "));
+  wdt_reset();
 
   setupPwm25kHz();
 
@@ -310,6 +323,7 @@ void setup() {
     delay(16);
   }
   targetPct = 100;
+  wdt_reset();
   delay(1150);                                  // ~2 s splash in total
 
   lcd.clear();
@@ -320,7 +334,7 @@ void setup() {
   uint32_t now = millis();
   tPot = tTach = tLed = tLcd = lastActivity = now;
 
-  wdt_enable(WDTO_2S);        // from here on, a hang reboots into 100 %
+  wdt_enable(WDTO_2S);        // the loop feeds it every pass: a hang reboots into 100 %
 }
 
 /* ----------------------------- loop ------------------------------- */

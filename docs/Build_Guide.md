@@ -1,5 +1,5 @@
 # Solder Fume Extractor — Build Guide
-**Drawing set SFE-2026, Rev E · Firmware v1.3** · Sheet 1 schematic · Sheet 2 reference · Sheet 3 USB port · Sheet 4 perfboard layout · `SolderFumeExtractor.ino`
+**Drawing set SFE-2026, Rev E · Firmware v1.4** · Sheet 1 schematic · Sheet 2 reference · Sheet 3 USB port · Sheet 4 perfboard layout · `SolderFumeExtractor.ino`
 
 > **The first unit is built and working.** It differs from these drawings in a few places (an L7805 instead of the buck module, no R12/R13 or C4 yet, its own board layout). See [the build log](Build_Log.md) for those differences and the seven faults found while bringing it up — read its *Lessons* before you power your own board.
 
@@ -312,7 +312,8 @@ the current the fans draw while they accelerate. Two things it does *not* cover:
   before any code runs. That is what a slow-blow (T-rated) fuse is for. With 200 µF
   instead of the original 470 µF this inrush is smaller than before.
 
-**Watchdog timer.** If the firmware ever hangs, the chip resets after 2 s. Because a
+**Watchdog timer.** If the firmware ever hangs, the chip resets: after 2 s once it's running,
+and after 4 s during the start screen (armed from the first line since v1.4). Because a
 reset leaves D9 floating and R6 holds Q1 off, the fans revert to 100 % — the safe
 direction. A hung controller can no longer sit there at 30 % forever.
 

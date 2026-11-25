@@ -14,7 +14,7 @@ case is designed from scratch and 3D printed; most of the electronics are spare 
 
 **Finished and working** (November 2026). The knob sets both fans and the LCD reads them
 back: at 64 % they ran at 1800 and 1830 rpm. Drawing set SFE-2026 **Rev E**, firmware
-**v1.3**. How it got there, including the seven faults found on the way, is in the
+**v1.4** (the prototype still runs v1.3). How it got there, including the seven faults found on the way, is in the
 [build log](docs/Build_Log.md).
 
 ## Features
@@ -85,7 +85,7 @@ full list, with why, is in the [build log](docs/Build_Log.md#as-built-vs-the-dra
 
 ```text
 firmware/
-  SolderFumeExtractor/    Arduino sketch, v1.3 (open this folder in the Arduino IDE)
+  SolderFumeExtractor/    Arduino sketch, v1.4 (open this folder in the Arduino IDE)
   tests/                  Host-side logic tests
   tools/                  Real avr-gcc build script
 hardware/
@@ -112,7 +112,7 @@ programming, bring-up procedure, troubleshooting, USB output and perfboard layou
 
 ## Firmware
 
-The firmware (v1.3) is in
+The firmware (v1.4) is in
 [`firmware/SolderFumeExtractor/SolderFumeExtractor.ino`](firmware/SolderFumeExtractor/SolderFumeExtractor.ino).
 It lives in a folder of the same name because the Arduino IDE requires that. Choose
 **Arduino Uno** as the board.

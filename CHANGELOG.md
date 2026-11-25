@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Firmware v1.4 — the watchdog covers start-up too (2026-11-25)
+- The watchdog is armed from the first line of setup (4 s limit, fed between the slow
+  steps), not only once the start screen has gone. On the prototype the chip froze during
+  start-up and stayed on the start screen, where nothing could restart it and the fans sat
+  at whatever speed the start-up ramp had reached. Now a freeze anywhere reboots, and the
+  fans run at 100 % while it does. This makes a freeze safe; it doesn't remove whatever
+  causes it.
+- The start screen reads `SFE-2026 v1.4`.
+
 ### The prototype is finished — drawing set Rev E (2026-11-15)
 - The first unit works: the knob sets both fans and the LCD reads them back (64 % →
   1800 and 1830 rpm). [`docs/Build_Log.md`](docs/Build_Log.md) records the seven faults
