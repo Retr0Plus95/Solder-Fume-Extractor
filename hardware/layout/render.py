@@ -22,20 +22,25 @@ def mx(v): return X0 + v * K
 def my(v): return Y0 + v * K
 def esc(s): return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 def ln(x1, y1, x2, y2, c=LINE, w=2, op=1.0, dash=None):
+    """Draws an SVG line between two points with specified style properties."""
     d = f' stroke-dasharray="{dash}"' if dash else ''
     add(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c}" stroke-width="{w}" stroke-linecap="round" opacity="{op}"{d}/>')
 def poly(pts, c, w, op=1.0):
+    """Draws a polyline with given points, color, width, and opacity."""
     p = " ".join(f"{a:.1f},{b:.1f}" for a, b in pts)
     add(f'<polyline points="{p}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" opacity="{op}"/>')
 def rect(x, y, w, h, c=LINE, sw=2, fill="none", rx=0, op=1.0, dash=None):
+    """Draws an SVG rectangle with specified properties like position, size, color, and stroke settings."""
     d = f' stroke-dasharray="{dash}"' if dash else ''
     add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{c}" stroke-width="{sw}" opacity="{op}"{d}/>')
 def circ(x, y, r, c=LINE, sw=1.4, fill="none", op=1.0, dash=None):
+    """Draws an SVG circle with specified center, radius, and styling attributes."""
     d = f' stroke-dasharray="{dash}"' if dash else ''
     add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{fill}" stroke="{c}" stroke-width="{sw}" opacity="{op}"{d}/>')
 def txt(x, y, s, size=13, c=LINE, anchor="start", fam=SANS, weight="normal", ls="0", op=1.0):
     add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-size="{size}" fill="{c}" text-anchor="{anchor}" font-weight="{weight}" letter-spacing="{ls}" opacity="{op}">{esc(s)}</text>')
 def tbox(x, y, s, size, c, anchor="middle", weight="bold"):
+    """Draws a styled text box with specified text, position, size, color, and alignment."""
     w = len(str(s)) * size * 0.62 + 6
     x0 = x - w / 2 if anchor == "middle" else (x - w if anchor == "end" else x)
     add(f'<rect x="{x0:.1f}" y="{y-size+1:.1f}" width="{w:.1f}" height="{size+4:.1f}" fill="{BG}" opacity="0.85"/>')

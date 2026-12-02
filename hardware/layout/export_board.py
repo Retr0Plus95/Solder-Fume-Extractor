@@ -23,6 +23,7 @@ def _point(hole):
 
 
 def board_section(B):
+    """Converts a board layout into a perfboard format with parts, buses, links, bridges, and net information."""
     parts = {}
     for ref, part in B["parts"].items():
         out = {
@@ -79,6 +80,7 @@ def build_section(steps, B):
 
 
 def main(path=os.path.join(HERE, "..", "..", "forge-project.json")):
+    """Rewrites the board and build sections of forge-project.json from board.py and build_steps.py."""
     import board
     import build_steps
     with open(path, encoding="utf-8") as f:

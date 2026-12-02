@@ -32,6 +32,7 @@ def _rect(x1, y1, x2, y2):
 
 
 def _axis_rect(a, b, length, width):
+    """Creates a rectangle centered at the midpoint of two points, with given length and width."""
     (x1, y1), (x2, y2) = mm(a), mm(b)
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
     if abs(y1 - y2) < 1e-6:   # horizontal leads
@@ -40,6 +41,7 @@ def _axis_rect(a, b, length, width):
 
 
 def span(part):
+    """Distance in holes between a part's first two pins (the longer of columns and rows)."""
     (c1, r1), (c2, r2) = list(part["pins"].values())[:2]
     return max(abs(c1 - c2), abs(r1 - r2))
 
@@ -88,6 +90,7 @@ def body_shapes(part):
 
 
 def _pt_in(shape, x, y, grow=0.0):
+    """Checks if a point (x, y) is inside a shape, considering optional growth."""
     if shape[0] == "circle":
         _, cx, cy, r = shape
         return math.hypot(x - cx, y - cy) < r + grow
@@ -111,6 +114,7 @@ def _overlap(a, b):
 
 
 def _seg_dist(p, a, b):
+    """Calculates the distance from a point to the closest point on the line segment between two other points."""
     (px, py), (ax, ay), (bx, by) = p, a, b
     dx, dy = bx - ax, by - ay
     L2 = dx * dx + dy * dy
@@ -122,6 +126,7 @@ def _seg_dist(p, a, b):
 class _UF:
     def __init__(s): s.p = {}
     def f(s, x):
+        """Finds the root of the set containing x in a disjoint-set data structure."""
         s.p.setdefault(x, x)
         while s.p[x] != x:
             s.p[x] = s.p[s.p[x]]; x = s.p[x]
@@ -134,6 +139,7 @@ def is_top_lead(part):
 
 
 def check(B):
+    """Checks a board electrically and physically; returns (errors, warnings, info), each a list of messages."""
     errs, warns, info = [], [], []
     P, NETS = B["parts"], B["nets"]
     pin_net = {(c, p): n for n, pins in NETS.items() for (c, p) in pins}
@@ -310,6 +316,7 @@ def check(B):
 
 
 def report(B, title):
+    """Runs check(), prints the result and returns its (errors, warnings, info)."""
     e, w, i = check(B)
     print(f"== {title} ==")
     print(f"   {len(B['parts'])} parts, {len(B['nets'])} nets, "

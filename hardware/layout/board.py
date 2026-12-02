@@ -14,6 +14,7 @@ Changes from the previous layout (Rev C set)
 """
 
 def _u2():
+    """Pin number to hole (column, row) for the 28-pin chip U2: 1-14 along row 13, 15-28 back along row 10."""
     u = {}
     for n in range(1, 15):  u[str(n)] = (10 + n, 13)
     for n in range(15, 29): u[str(n)] = (10 + (29 - n), 10)
